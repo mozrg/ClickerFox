@@ -3,10 +3,13 @@ node_modules/
 
 # Frontend build
 dist/
+dist-installer/
 
 # Rust / Tauri build
 src-tauri/target/
 src-tauri/gen/
+installer-tauri/target/
+installer-tauri/gen/
 
 # Signing keys (never commit private keys)
 *.key

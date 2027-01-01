@@ -10,7 +10,6 @@ import {
   RotateCcw,
   Square,
 } from "lucide-react";
-import { FoxMark } from "./FoxMark";
 import { Button } from "./ui/button";
 import { Keycap } from "./ui/keycap";
 import { SegmentedControl } from "./ui/segmented-control";
@@ -142,53 +141,40 @@ export function TrayPopover() {
         key={openKey}
         className="cf-tray-reveal cf-tray-surface flex h-full w-full flex-col overflow-hidden rounded-[16px] border border-[#ededed]/[0.13] bg-[#161618] text-[#ededed]"
       >
-        {/* Hero Tray Header with emblem tile & direct Start/Stop button */}
+        {/* Hero Tray Header with clean title, live dot & direct Start/Stop button */}
         <header className="flex items-center justify-between gap-3 border-b border-[#ededed]/[0.08] bg-[#101012] px-4 py-3.5">
-          <div className="flex items-center gap-3 min-w-0">
-            <div
-              className={cn(
-                "flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] border transition-colors duration-200",
-                isRunning
-                  ? "border-[#f07838]/45 bg-[#291b14]"
-                  : "border-[#ededed]/[0.09] bg-[#1c1c1f]",
-              )}
-            >
-              <FoxMark active={isActive} className="h-5 w-5" />
-            </div>
-
-            <div className="flex flex-col min-w-0">
-              <div className="flex items-center gap-1.5">
-                <span className="text-[14px] font-medium text-[#ededed] leading-tight">
-                  ClickerFox
-                </span>
-                <span className="relative flex h-2 w-2 items-center justify-center">
-                  {isRunning && (
-                    <span className="cf-live-ring absolute inset-0 rounded-full bg-[#4cc38a]" />
+          <div className="flex flex-col min-w-0">
+            <div className="flex items-center gap-2">
+              <span className="text-[14px] font-medium text-[#ededed] leading-tight">
+                ClickerFox
+              </span>
+              <span className="relative flex h-2 w-2 items-center justify-center">
+                {isRunning && (
+                  <span className="cf-live-ring absolute inset-0 rounded-full bg-[#4cc38a]" />
+                )}
+                <span
+                  className={cn(
+                    "relative h-2 w-2 rounded-full transition-colors duration-200",
+                    isRunning
+                      ? "bg-[#4cc38a]"
+                      : isCountdown
+                        ? "bg-[#f07838]"
+                        : "bg-[#525258]",
                   )}
-                  <span
-                    className={cn(
-                      "relative h-2 w-2 rounded-full transition-colors duration-200",
-                      isRunning
-                        ? "bg-[#4cc38a]"
-                        : isCountdown
-                          ? "bg-[#f07838]"
-                          : "bg-[#525258]",
-                    )}
-                  />
-                </span>
-              </div>
-              <span
-                role="status"
-                aria-live="polite"
-                className="truncate font-mono text-[11.5px] text-[#85858b]"
-              >
-                {isRunning
-                  ? "Активен"
-                  : isCountdown
-                    ? `Старт через ${state.countdownRemaining} с`
-                    : `${formatTargetSummary(config)} · ${formatDurationCompact(effectiveMs)}`}
+                />
               </span>
             </div>
+            <span
+              role="status"
+              aria-live="polite"
+              className="truncate font-mono text-[11.5px] text-[#85858b]"
+            >
+              {isRunning
+                ? "Активен"
+                : isCountdown
+                  ? `Старт через ${state.countdownRemaining} с`
+                  : `${formatTargetSummary(config)} · ${formatDurationCompact(effectiveMs)}`}
+            </span>
           </div>
 
           <Button

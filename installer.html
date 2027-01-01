@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="ru" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Установка ClickerFox</title>
+    <style>
+      #cf-inst-splash {
+        position: fixed;
+        inset: 0;
+        z-index: 9999;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+        background: #141415;
+        transition:
+          opacity 260ms cubic-bezier(0.22, 1, 0.36, 1),
+          transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      #cf-inst-splash.is-leaving {
+        opacity: 0;
+        transform: scale(1.02);
+        pointer-events: none;
+      }
+      .cf-is-mark {
+        width: 40px;
+        height: 40px;
+        animation: cfIsPop 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+      }
+      .cf-is-track {
+        width: 80px;
+        height: 2px;
+        border-radius: 99px;
+        background: rgba(237, 237, 237, 0.08);
+        overflow: hidden;
+      }
+      .cf-is-fill {
+        height: 100%;
+        width: 100%;
+        background: #f07838;
+        transform-origin: left center;
+        animation: cfIsSweep 340ms 80ms cubic-bezier(0.22, 1, 0.36, 1) both;
+      }
+      @keyframes cfIsPop {
+        from { opacity: 0; transform: translateY(6px) scale(0.92); }
+        to { opacity: 1; transform: translateY(0) scale(1); }
+      }
+      @keyframes cfIsSweep {
+        from { transform: scaleX(0); }
+        to { transform: scaleX(1); }
+      }
+    </style>
+  </head>
+  <body class="bg-[#141415] text-[#ededed] antialiased overflow-hidden selection:bg-[#f07838]/25 selection:text-[#ededed]">
+    <div id="cf-inst-splash" aria-label="Запуск установщика ClickerFox">
+      <svg class="cf-is-mark" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+        <polygon points="6,6 12.5,12 7,17" fill="#d96b30" />
+        <polygon points="26,6 19.5,12 25,17" fill="#d96b30" />
+        <polygon points="12.5,12 19.5,12 16,19" fill="#f07838" />
+        <polygon points="7,17 12.5,12 16,19 10.5,22.5" fill="#e37033" />
+        <polygon points="25,17 19.5,12 16,19 21.5,22.5" fill="#bc5423" />
+        <polygon points="10.5,22.5 16,19 16,26.5" fill="#ededed" />
+        <polygon points="21.5,22.5 16,19 16,26.5" fill="#cfcfd4" />
+        <polygon points="14.5,24 16,23 17.5,24 16,26.5" fill="#141415" />
+      </svg>
+      <div class="cf-is-track"><div class="cf-is-fill"></div></div>
+    </div>
+    <div id="root"></div>
+    <script type="module" src="/src/installer.tsx"></script>
+  </body>
+</html>

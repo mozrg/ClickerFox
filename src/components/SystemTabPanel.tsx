@@ -43,29 +43,44 @@ export function SystemTabPanel({
 
   return (
     <div className="cf-panel-swap flex flex-col gap-3">
-      {/* Window & Tray section */}
+      {/* Window, Autostart & Tray section */}
       <section
         aria-labelledby="tray-settings-heading"
-        className="cf-card flex flex-col gap-3 rounded-xl p-4"
+        className="cf-card flex flex-col gap-2.5 rounded-xl p-3.5"
       >
         <div className="flex items-center gap-2">
           <AppWindow className="h-4 w-4 text-[#85858b]" strokeWidth={1.5} />
           <h2
             id="tray-settings-heading"
-            className="text-[14px] font-medium text-[#ededed]"
+            className="text-[13.5px] font-medium text-[#ededed]"
           >
-            Окно и системный трей
+            Окно и система
           </h2>
         </div>
 
-        <div className="flex flex-col gap-3">
-          <label className="flex items-center justify-between gap-3 cursor-pointer">
+        <div className="flex flex-col divide-y divide-[#ededed]/[0.07]">
+          <label className="flex items-center justify-between gap-3 pb-2 cursor-pointer">
             <div className="flex flex-col">
-              <span className="text-[13px] font-medium text-[#ededed]">
+              <span className="text-[13px] font-medium text-[#ededed] leading-snug">
+                Запускать вместе с Windows
+              </span>
+              <span className="text-[11.5px] text-[#85858b] leading-snug">
+                Автозагрузка при входе в систему
+              </span>
+            </div>
+            <Switch
+              checked={config.launchOnStartup}
+              onCheckedChange={(checked) => onPatch({ launchOnStartup: checked })}
+            />
+          </label>
+
+          <label className="flex items-center justify-between gap-3 py-2 cursor-pointer">
+            <div className="flex flex-col">
+              <span className="text-[13px] font-medium text-[#ededed] leading-snug">
                 Сворачивать в трей при закрытии
               </span>
-              <span className="text-[12px] text-[#85858b]">
-                Автокликер продолжит работу в фоне
+              <span className="text-[11.5px] text-[#85858b] leading-snug">
+                Кликер продолжает работу в фоне
               </span>
             </div>
             <Switch
@@ -74,13 +89,13 @@ export function SystemTabPanel({
             />
           </label>
 
-          <label className="flex items-center justify-between gap-3 cursor-pointer">
+          <label className="flex items-center justify-between gap-3 py-2 cursor-pointer">
             <div className="flex flex-col">
-              <span className="text-[13px] font-medium text-[#ededed]">
+              <span className="text-[13px] font-medium text-[#ededed] leading-snug">
                 Поверх всех окон
               </span>
-              <span className="text-[12px] text-[#85858b]">
-                Закрепить ClickerFox над играми и окнами
+              <span className="text-[11.5px] text-[#85858b] leading-snug">
+                Закрепить окно над играми и программами
               </span>
             </div>
             <Switch
@@ -89,12 +104,12 @@ export function SystemTabPanel({
             />
           </label>
 
-          <label className="flex items-center justify-between gap-3 cursor-pointer">
+          <label className="flex items-center justify-between gap-3 pt-2 cursor-pointer">
             <div className="flex flex-col">
-              <span className="text-[13px] font-medium text-[#ededed]">
+              <span className="text-[13px] font-medium text-[#ededed] leading-snug">
                 Автопроверка обновлений
               </span>
-              <span className="text-[12px] text-[#85858b]">
+              <span className="text-[11.5px] text-[#85858b] leading-snug">
                 Проверять новые релизы при запуске
               </span>
             </div>
@@ -105,21 +120,21 @@ export function SystemTabPanel({
           </label>
         </div>
 
-        <div className="grid grid-cols-2 gap-2 border-t border-[#ededed]/[0.08] pt-3">
+        <div className="grid grid-cols-2 gap-2 border-t border-[#ededed]/[0.08] pt-2.5">
           <Button
             variant="secondary"
-            size="md"
+            size="sm"
             onClick={() => void hideToTray()}
           >
-            <ArrowDownToLine className="h-4 w-4 text-[#a1a1a6]" strokeWidth={1.5} />
+            <ArrowDownToLine className="h-3.5 w-3.5 text-[#a1a1a6]" strokeWidth={1.5} />
             <span>В трей</span>
           </Button>
           <Button
             variant="secondary"
-            size="md"
+            size="sm"
             onClick={() => void openTrayWindow()}
           >
-            <PanelBottomOpen className="h-4 w-4 text-[#a1a1a6]" strokeWidth={1.5} />
+            <PanelBottomOpen className="h-3.5 w-3.5 text-[#a1a1a6]" strokeWidth={1.5} />
             <span>Окно трея</span>
           </Button>
         </div>
@@ -128,13 +143,13 @@ export function SystemTabPanel({
       {/* Auto-Updater section */}
       <section
         aria-labelledby="updates-heading"
-        className="cf-card flex flex-col gap-3 rounded-xl p-4"
+        className="cf-card flex flex-col gap-2.5 rounded-xl p-3.5"
       >
         <div className="flex items-center justify-between gap-2">
-          <h2 id="updates-heading" className="text-[14px] font-medium text-[#ededed]">
+          <h2 id="updates-heading" className="text-[13.5px] font-medium text-[#ededed]">
             Автообновления
           </h2>
-          <span className="font-mono text-[12px] text-[#85858b] tabular-nums">
+          <span className="font-mono text-[11.5px] text-[#85858b] tabular-nums">
             v{appVersion} · mozrg/ClickerFox
           </span>
         </div>
@@ -143,7 +158,7 @@ export function SystemTabPanel({
           <div
             role="status"
             aria-live="polite"
-            className="cf-panel-swap flex items-start gap-2 rounded-lg bg-[#0f0f10] border border-[#ededed]/[0.07] px-3 py-2 text-[12.5px]"
+            className="cf-panel-swap flex items-start gap-2 rounded-lg bg-[#0f0f10] border border-[#ededed]/[0.07] px-3 py-2 text-[12px]"
           >
             {updater.status === "up-to-date" && (
               <CheckCircle2 className="h-4 w-4 shrink-0 text-[#4cc38a] mt-0.5" strokeWidth={1.5} />
@@ -160,7 +175,7 @@ export function SystemTabPanel({
             <div className="flex flex-col gap-0.5 min-w-0">
               <span className="text-[#ededed]">{updater.message}</span>
               {updater.releaseNotes && updater.status === "available" && (
-                <p className="text-[#85858b] text-[12px] leading-snug whitespace-pre-line">
+                <p className="text-[#85858b] text-[11.5px] leading-snug line-clamp-2">
                   {updater.releaseNotes}
                 </p>
               )}
@@ -169,7 +184,7 @@ export function SystemTabPanel({
         )}
 
         {(updater.status === "downloading" || updater.status === "installing") && (
-          <div className="flex flex-col gap-1.5">
+          <div className="flex flex-col gap-1">
             <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#0f0f10]">
               <div
                 className="h-full bg-[#f07838] transition-[width] duration-180 ease-[cubic-bezier(0.22,1,0.36,1)]"
@@ -190,7 +205,7 @@ export function SystemTabPanel({
         {updater.status === "available" ? (
           <Button
             variant="accent"
-            size="md"
+            size="sm"
             onClick={onInstallUpdate}
             className="w-full"
           >
@@ -200,7 +215,7 @@ export function SystemTabPanel({
         ) : (
           <Button
             variant="secondary"
-            size="md"
+            size="sm"
             disabled={isBusy}
             onClick={onCheckUpdates}
             className="w-full"

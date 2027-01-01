@@ -104,6 +104,8 @@ pub struct ClickerConfig {
     pub minimize_to_tray: bool,
     pub always_on_top: bool,
     pub auto_check_updates: bool,
+    #[serde(default)]
+    pub launch_on_startup: bool,
 }
 
 impl Default for ClickerConfig {
@@ -131,6 +133,7 @@ impl Default for ClickerConfig {
             minimize_to_tray: true,
             always_on_top: false,
             auto_check_updates: true,
+            launch_on_startup: false,
         }
     }
 }

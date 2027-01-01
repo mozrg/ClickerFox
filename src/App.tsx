@@ -59,7 +59,10 @@ export default function App() {
     isLoaded,
   );
 
-  const [activeTab, setActiveTab] = useState<AppTab>("clicker");
+  const [activeTab, setActiveTab] = useState<AppTab>(() => {
+    const q = new URLSearchParams(window.location.search).get("tab");
+    return q === "params" || q === "system" ? q : "clicker";
+  });
   const [bootReady, setBootReady] = useState(false);
 
   useEffect(() => {

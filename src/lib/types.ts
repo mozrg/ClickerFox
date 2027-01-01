@@ -42,6 +42,7 @@ export interface ClickerConfig {
   minimizeToTray: boolean;
   alwaysOnTop: boolean;
   autoCheckUpdates: boolean;
+  launchOnStartup: boolean;
 }
 
 export interface EngineStatePayload {
@@ -91,6 +92,7 @@ export const DEFAULT_CONFIG: ClickerConfig = {
   minimizeToTray: true,
   alwaysOnTop: false,
   autoCheckUpdates: true,
+  launchOnStartup: false,
 };
 
 export const DEFAULT_STATE: EngineStatePayload = {

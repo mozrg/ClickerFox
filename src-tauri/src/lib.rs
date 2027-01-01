@@ -48,6 +48,10 @@ fn update_config(
     engine: State<'_, ClickerEngine>,
     config: ClickerConfig,
 ) -> Result<ClickerConfig, String> {
+    let prev_autostart = engine.config().launch_on_startup;
+    if prev_autostart != config.launch_on_startup {
+        input::set_autostart_enabled(config.launch_on_startup)?;
+    }
     let saved = engine.update_config(&app, config)?;
     if let Some(win) = app.get_webview_window("main") {
         let _ = win.set_always_on_top(saved.always_on_top);
@@ -201,7 +205,9 @@ pub fn run() {
         })
         .setup(|app| {
             let handle = app.handle();
-            let initial_cfg = load_config(handle);
+            let mut initial_cfg = load_config(handle);
+            // Always reflect actual Windows Registry autostart state
+            initial_cfg.launch_on_startup = input::get_autostart_enabled();
             let always_on_top = initial_cfg.always_on_top;
 
             let engine = ClickerEngine::new(initial_cfg);

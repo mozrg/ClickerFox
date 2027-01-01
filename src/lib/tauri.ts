@@ -36,7 +36,7 @@ export async function getSnapshot(): Promise<AppSnapshot> {
       ...mockState,
       effectiveIntervalMs: computeEffectiveIntervalMs(mockConfig),
     },
-    appVersion: "1.0.0",
+    appVersion: "1.0.1",
   };
 }
 

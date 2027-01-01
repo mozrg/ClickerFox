@@ -59,7 +59,7 @@ function formatMb(bytes: number): string {
 
 export function InstallerApp() {
   const [info, setInfo] = useState<InstallerInfo>({
-    version: "1.0.0",
+    version: "1.0.1",
     defaultDir: "C:\\Users\\User\\AppData\\Local\\ClickerFox",
     existingDir: null,
     existingVersion: null,

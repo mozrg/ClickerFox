@@ -60,13 +60,13 @@ export function PrecisionSettingsCard({
   return (
     <section
       aria-labelledby="precision-heading"
-      className="cf-card flex flex-col gap-3 rounded-xl p-4"
+      className="cf-card flex flex-col gap-2.5 rounded-xl p-3.5"
     >
       <div className="flex items-center gap-2">
         <SlidersHorizontal className="h-4 w-4 text-[#85858b]" strokeWidth={1.5} />
         <h2
           id="precision-heading"
-          className="text-[14px] font-medium text-[#ededed]"
+          className="text-[13.5px] font-medium text-[#ededed]"
         >
           Точность и ограничения
         </h2>
@@ -76,16 +76,18 @@ export function PrecisionSettingsCard({
         {rows.map((row) => (
           <div
             key={row.id}
-            className="flex items-center justify-between gap-3 py-2.5 first:pt-0 last:pb-0"
+            className="flex items-center justify-between gap-3 py-2 first:pt-0 last:pb-0"
           >
             <div className="flex flex-col min-w-0">
               <label
                 htmlFor={row.id}
-                className="text-[13px] font-medium text-[#ededed]"
+                className="text-[13px] font-medium text-[#ededed] leading-snug"
               >
                 {row.label}
               </label>
-              <span className="text-[12px] text-[#85858b]">{row.hint}</span>
+              <span className="text-[11.5px] text-[#85858b] leading-snug">
+                {row.hint}
+              </span>
             </div>
 
             <input
@@ -96,7 +98,7 @@ export function PrecisionSettingsCard({
               onChange={(e) =>
                 row.onChange(parseNonNegInt(e.target.value, row.max, row.min))
               }
-              className="h-9 w-24 shrink-0 rounded-lg border border-[#ededed]/[0.1] bg-[#0f0f10] px-3 text-right font-mono text-[13.5px] font-medium text-[#ededed] tabular-nums focus:border-[#f07838]/60 focus:outline-none transition-colors duration-150"
+              className="h-8 w-24 shrink-0 rounded-lg border border-[#ededed]/[0.1] bg-[#0f0f10] px-2.5 text-right font-mono text-[13px] font-medium text-[#ededed] tabular-nums focus:border-[#f07838]/60 focus:outline-none transition-colors duration-150"
             />
           </div>
         ))}

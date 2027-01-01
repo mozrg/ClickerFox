@@ -1,6 +1,6 @@
 [package]
 name = "clickerfox"
-version = "1.0.0"
+version = "1.0.1"
 description = "ClickerFox — точный автокликер мыши и клавиатуры на Rust"
 authors = ["mozr"]
 edition = "2021"
@@ -21,6 +21,7 @@ serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 
 [target.'cfg(windows)'.dependencies]
+winreg = "0.56"
 windows-sys = { version = "0.59", features = [
     "Win32_Foundation",
     "Win32_Media",

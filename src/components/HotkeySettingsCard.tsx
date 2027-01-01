@@ -62,38 +62,38 @@ export function HotkeySettingsCard({
   return (
     <section
       aria-labelledby="hotkey-heading"
-      className="cf-card flex flex-col gap-3 rounded-xl p-4"
+      className="cf-card flex flex-col gap-2.5 rounded-xl p-3.5"
     >
-      <div className="flex items-center gap-2">
-        <Command className="h-4 w-4 text-[#85858b]" strokeWidth={1.5} />
-        <h2
-          id="hotkey-heading"
-          className="text-[14px] font-medium text-[#ededed]"
-        >
-          Горячая клавиша
-        </h2>
-      </div>
+      <div className="flex items-center justify-between gap-2">
+        <div className="flex items-center gap-2">
+          <Command className="h-4 w-4 text-[#85858b]" strokeWidth={1.5} />
+          <h2
+            id="hotkey-heading"
+            className="text-[13.5px] font-medium text-[#ededed]"
+          >
+            Горячая клавиша
+          </h2>
+        </div>
 
-      {/* Full-word trigger mode */}
-      <SegmentedControl
-        ariaLabel="Режим срабатывания горячей клавиши"
-        fullWidth
-        size="md"
-        options={TRIGGER_OPTIONS}
-        value={config.triggerMode}
-        onChange={(triggerMode) => void onPatch({ triggerMode })}
-      />
+        <SegmentedControl
+          ariaLabel="Режим срабатывания горячей клавиши"
+          size="xs"
+          options={TRIGGER_OPTIONS}
+          value={config.triggerMode}
+          onChange={(triggerMode) => void onPatch({ triggerMode })}
+        />
+      </div>
 
       {/* Hotkey recorder row */}
       <div
         className={cn(
-          "flex items-center justify-between gap-2 rounded-lg border bg-[#0f0f10] px-3 h-11 transition-colors duration-180",
+          "flex items-center justify-between gap-2 rounded-lg border bg-[#0f0f10] px-3 h-10 transition-colors duration-180",
           recording ? "cf-recording-box bg-[#1b1613]" : "border-[#ededed]/[0.08]",
         )}
       >
         <div className="flex items-center gap-1.5 min-w-0">
           {recording ? (
-            <span className="cf-panel-swap text-[13px] text-[#f49b6a] truncate">
+            <span className="cf-panel-swap text-[12.5px] text-[#f49b6a] truncate">
               Нажмите клавишу · Esc отмена
             </span>
           ) : (
@@ -114,7 +114,7 @@ export function HotkeySettingsCard({
           type="button"
           onClick={() => setRecording((v) => !v)}
           className={cn(
-            "cf-tap h-8 shrink-0 rounded-lg px-3 text-[12.5px] font-medium cursor-pointer border",
+            "cf-tap h-7 shrink-0 rounded-md px-3 text-[12px] font-medium cursor-pointer border",
             "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f07838]",
             recording
               ? "border-[#f07838]/45 bg-[#261d18] text-[#f49b6a]"
@@ -138,7 +138,7 @@ export function HotkeySettingsCard({
                 void onPatch({ hotkey: preset.shortcut, hotkeyVk: preset.vk })
               }
               className={cn(
-                "cf-tap h-8 flex-1 rounded-lg font-mono text-[11.5px] cursor-pointer border truncate px-1.5",
+                "cf-tap h-7 flex-1 rounded-md font-mono text-[11.5px] cursor-pointer border truncate px-1.5",
                 "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f07838]",
                 selected
                   ? "border-[#f07838]/45 bg-[#261d18] text-[#f49b6a]"

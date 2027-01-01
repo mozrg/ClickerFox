@@ -1,6 +1,6 @@
 [package]
 name = "clickerfox-setup"
-version = "1.0.0"
+version = "1.0.1"
 description = "Кастомный установщик ClickerFox для Windows"
 authors = ["mozr"]
 edition = "2021"

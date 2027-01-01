@@ -227,6 +227,15 @@ mod win_platform {
         Ok(())
     }
 
+    pub fn is_autostart_enabled() -> bool {
+        let hkcu = RegKey::predef(HKEY_CURRENT_USER);
+        if let Ok(run_key) = hkcu.open_subkey_with_flags(RUN_REG_PATH, KEY_READ) {
+            let val: Result<String, _> = run_key.get_value(APP_NAME);
+            return val.map(|s| !s.trim().is_empty()).unwrap_or(false);
+        }
+        false
+    }
+
     pub fn remove_registry_entries() {
         let hkcu = RegKey::predef(HKEY_CURRENT_USER);
         let _ = hkcu.delete_subkey_all(UNINSTALL_REG_PATH);
@@ -269,6 +278,9 @@ mod win_platform {
     }
     pub fn write_registry_entries(_d: &Path, _e: &Path, _u: &Path, _a: bool) -> Result<(), String> {
         Ok(())
+    }
+    pub fn is_autostart_enabled() -> bool {
+        false
     }
     pub fn remove_registry_entries() {}
     pub fn schedule_dir_cleanup(_dir: &Path) {}
@@ -426,7 +438,7 @@ pub fn run_silent_install() -> Result<(), String> {
             .map(|p| p.exists())
             .unwrap_or(false),
         create_start_menu_shortcut: true,
-        launch_on_startup: false,
+        launch_on_startup: win_platform::is_autostart_enabled(),
     };
     run_install(&opts, |_| {})?;
     Ok(())

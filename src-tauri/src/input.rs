@@ -223,6 +223,42 @@ mod platform {
             None
         }
     }
+
+    const RUN_REG_PATH: &str = r"Software\Microsoft\Windows\CurrentVersion\Run";
+    const APP_REG_NAME: &str = "ClickerFox";
+
+    pub fn get_autostart_enabled() -> bool {
+        use winreg::enums::{HKEY_CURRENT_USER, KEY_READ};
+        use winreg::RegKey;
+
+        let hkcu = RegKey::predef(HKEY_CURRENT_USER);
+        if let Ok(key) = hkcu.open_subkey_with_flags(RUN_REG_PATH, KEY_READ) {
+            let val: Result<String, _> = key.get_value(APP_REG_NAME);
+            return val.map(|s| !s.trim().is_empty()).unwrap_or(false);
+        }
+        false
+    }
+
+    pub fn set_autostart_enabled(enabled: bool) -> Result<(), String> {
+        use winreg::enums::HKEY_CURRENT_USER;
+        use winreg::RegKey;
+
+        let hkcu = RegKey::predef(HKEY_CURRENT_USER);
+        let (key, _) = hkcu
+            .create_subkey(RUN_REG_PATH)
+            .map_err(|e| format!("Не удалось открыть реестр автозагрузки: {}", e))?;
+
+        if enabled {
+            let exe = std::env::current_exe()
+                .map_err(|e| format!("Не удалось определить путь приложения: {}", e))?;
+            let value = format!("\"{}\"", exe.display());
+            key.set_value(APP_REG_NAME, &value)
+                .map_err(|e| format!("Не удалось включить автозагрузку: {}", e))?;
+        } else {
+            let _ = key.delete_value(APP_REG_NAME);
+        }
+        Ok(())
+    }
 }
 
 #[cfg(not(windows))]
@@ -247,8 +283,15 @@ mod platform {
     pub fn get_cursor_pos() -> Option<(i32, i32)> {
         None
     }
+    pub fn get_autostart_enabled() -> bool {
+        false
+    }
+    pub fn set_autostart_enabled(_enabled: bool) -> Result<(), String> {
+        Ok(())
+    }
 }
 
 pub use platform::{
-    get_cursor_pos, get_work_area, is_vk_pressed, send_keyboard, send_mouse, HighResTimerGuard,
+    get_autostart_enabled, get_cursor_pos, get_work_area, is_vk_pressed, send_keyboard,
+    send_mouse, set_autostart_enabled, HighResTimerGuard,
 };

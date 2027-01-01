@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import { getCurrentWindow } from "@tauri-apps/api/window";
@@ -9,6 +9,7 @@ import {
   FolderOpen,
   Minus,
   Play,
+  RefreshCw,
   Trash2,
   X,
 } from "lucide-react";
@@ -24,6 +25,8 @@ interface InstallerInfo {
   existingVersion: string | null;
   payloadSizeBytes: number;
   isUninstallMode: boolean;
+  isUpdateMode: boolean;
+  shouldRelaunch: boolean;
 }
 
 interface ProgressEvent {
@@ -32,7 +35,16 @@ interface ProgressEvent {
   label: string;
 }
 
-type Stage = "config" | "installing" | "done" | "uninstall" | "uninstalling" | "uninstalled";
+type Stage =
+  | "config"
+  | "installing"
+  | "done"
+  | "updating"
+  | "updated"
+  | "update-error"
+  | "uninstall"
+  | "uninstalling"
+  | "uninstalled";
 
 const INSTALL_STEPS = [
   "Подготовка папки установки",
@@ -58,13 +70,17 @@ function formatMb(bytes: number): string {
 }
 
 export function InstallerApp() {
+  const previewMode = new URLSearchParams(window.location.search).get("mode");
+
   const [info, setInfo] = useState<InstallerInfo>({
-    version: "1.0.1",
+    version: "1.0.2",
     defaultDir: "C:\\Users\\User\\AppData\\Local\\ClickerFox",
-    existingDir: null,
-    existingVersion: null,
-    payloadSizeBytes: 7_821_824,
-    isUninstallMode: false,
+    existingDir: previewMode === "update" ? "C:\\Users\\User\\AppData\\Local\\ClickerFox" : null,
+    existingVersion: previewMode === "update" ? "1.0.1" : null,
+    payloadSizeBytes: 7_832_576,
+    isUninstallMode: previewMode === "uninstall",
+    isUpdateMode: previewMode === "update",
+    shouldRelaunch: true,
   });
 
   const [installDir, setInstallDir] = useState(info.defaultDir);
@@ -72,28 +88,66 @@ export function InstallerApp() {
   const [startMenuShortcut, setStartMenuShortcut] = useState(true);
   const [launchOnStartup, setLaunchOnStartup] = useState(false);
 
-  const [stage, setStage] = useState<Stage>("config");
-  const [progress, setProgress] = useState<ProgressEvent>({
-    stepIndex: 0,
-    percent: 0,
-    label: INSTALL_STEPS[0],
+  const [stage, setStage] = useState<Stage>(() => {
+    if (previewMode === "update") return "updating";
+    if (previewMode === "uninstall") return "uninstall";
+    return "config";
   });
+  const [progress, setProgress] = useState<ProgressEvent>(() =>
+    previewMode === "update"
+      ? { stepIndex: 1, percent: 64, label: "Обновление ClickerFox до v1.0.2" }
+      : { stepIndex: 0, percent: 0, label: INSTALL_STEPS[0] },
+  );
   const [installedExePath, setInstalledExePath] = useState<string>("");
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [ready, setReady] = useState(false);
+  const autoUpdateStartedRef = useRef(false);
+
+  const triggerAutoUpdate = async (shouldRelaunch: boolean) => {
+    setErrorMsg(null);
+    setStage("updating");
+    setProgress({ stepIndex: 0, percent: 8, label: "Закрытие предыдущей версии" });
+
+    if (!isTauri()) return;
+
+    try {
+      const exePath = await invoke<string>("installer_run_auto_update");
+      setInstalledExePath(exePath);
+      setProgress({ stepIndex: 4, percent: 100, label: "Готово — запуск ClickerFox" });
+      setStage("updated");
+      window.setTimeout(() => {
+        if (shouldRelaunch) {
+          void invoke("installer_launch_and_exit", { exePath });
+        } else {
+          void invoke("installer_exit");
+        }
+      }, 550);
+    } catch (err) {
+      setErrorMsg(typeof err === "string" ? err : "Не удалось обновить ClickerFox");
+      setStage("update-error");
+    }
+  };
 
   useEffect(() => {
     let mounted = true;
     let unlisten: (() => void) | null = null;
 
     async function init() {
+      let launchUpdate = false;
+      let relaunchFlag = true;
+
       if (isTauri()) {
         try {
           const data = await invoke<InstallerInfo>("installer_get_info");
           if (!mounted) return;
           setInfo(data);
           setInstallDir(data.defaultDir);
-          if (data.isUninstallMode) {
+          relaunchFlag = data.shouldRelaunch;
+
+          if (data.isUpdateMode) {
+            setStage("updating");
+            launchUpdate = true;
+          } else if (data.isUninstallMode) {
             setStage("uninstall");
           }
         } catch {
@@ -105,14 +159,21 @@ export function InstallerApp() {
         });
       }
 
+      const splashDelay = launchUpdate ? 120 : 320;
       window.setTimeout(() => {
         const splash = document.getElementById("cf-inst-splash");
         if (splash) {
           splash.classList.add("is-leaving");
-          window.setTimeout(() => splash.remove(), 270);
+          window.setTimeout(() => splash.remove(), 240);
         }
-        if (mounted) setReady(true);
-      }, 340);
+        if (mounted) {
+          setReady(true);
+          if (launchUpdate && !autoUpdateStartedRef.current) {
+            autoUpdateStartedRef.current = true;
+            void triggerAutoUpdate(relaunchFlag);
+          }
+        }
+      }, splashDelay);
     }
 
     void init();
@@ -132,7 +193,7 @@ export function InstallerApp() {
   };
 
   const handleClose = () => {
-    if (stage === "installing" || stage === "uninstalling") return;
+    if (stage === "installing" || stage === "uninstalling" || stage === "updating") return;
     if (isTauri()) void invoke("installer_exit");
   };
 
@@ -162,7 +223,6 @@ export function InstallerApp() {
     setProgress({ stepIndex: 0, percent: 6, label: INSTALL_STEPS[0] });
 
     if (!isTauri()) {
-      // Browser preview simulation
       let p = 10;
       const t = window.setInterval(() => {
         p = Math.min(100, p + 18);
@@ -226,6 +286,146 @@ export function InstallerApp() {
     }
   };
 
+  const isBusy =
+    stage === "installing" || stage === "uninstalling" || stage === "updating";
+  const filledNotches = Math.round((progress.percent / 100) * METER_SLOTS.length);
+
+  // =========================================================================
+  // DEDICATED COMPACT UPDATER («ОБНОВЛЯТОР») VIEW — 380 × 224
+  // =========================================================================
+  if (stage === "updating" || stage === "updated" || stage === "update-error") {
+    return (
+      <div className="flex h-screen w-screen flex-col overflow-hidden bg-[#141415] text-[#ededed]">
+        <header
+          className="flex h-9 shrink-0 items-center justify-between border-b border-[#ededed]/[0.08] bg-[#0f0f10] px-3 select-none"
+          data-tauri-drag-region
+        >
+          <div
+            className="flex flex-1 items-center gap-2 h-full cursor-default"
+            data-tauri-drag-region
+            onMouseDown={(e) => {
+              if (e.button === 0 && e.detail === 1) handleDrag();
+            }}
+          >
+            <FoxMark active={stage === "updating"} className="h-4 w-4" />
+            <span className="text-[13px] font-medium text-[#ededed]">
+              Обновление ClickerFox
+            </span>
+          </div>
+
+          {stage === "update-error" && (
+            <button
+              type="button"
+              onClick={handleClose}
+              aria-label="Закрыть"
+              className="cf-tap inline-flex h-6 w-6 items-center justify-center rounded-md text-[#85858b] hover:bg-[#c9363b]/20 hover:text-[#e5484d] cursor-pointer"
+            >
+              <X className="h-3.5 w-3.5" strokeWidth={1.5} />
+            </button>
+          )}
+        </header>
+
+        <main className="flex flex-1 flex-col justify-between p-4">
+          {stage === "updating" && (
+            <div className="cf-panel-swap flex flex-1 flex-col justify-between gap-3">
+              <div className="flex items-start justify-between gap-3">
+                <div className="flex flex-col gap-1 min-w-0">
+                  <div className="flex items-center gap-2 font-mono text-[12px] text-[#a1a1a6] tabular-nums">
+                    {info.existingVersion ? (
+                      <>
+                        <span>v{info.existingVersion}</span>
+                        <span className="text-[#85858b]">→</span>
+                        <span className="text-[#f49b6a]">v{info.version}</span>
+                      </>
+                    ) : (
+                      <span className="text-[#f49b6a]">Версия v{info.version}</span>
+                    )}
+                  </div>
+                  <p className="text-[13.5px] font-medium text-[#ededed] truncate">
+                    {progress.label}
+                  </p>
+                </div>
+
+                <span className="font-mono text-[22px] font-medium leading-none text-[#f49b6a] tabular-nums">
+                  {progress.percent}%
+                </span>
+              </div>
+
+              <div className="cf-card rounded-xl p-3 flex flex-col gap-2">
+                <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#0f0f10]">
+                  <div
+                    className="h-full bg-[#f07838] transition-[width] duration-220 ease-[cubic-bezier(0.22,1,0.36,1)]"
+                    style={{ width: `${progress.percent}%` }}
+                  />
+                </div>
+                <div className="grid grid-cols-12 gap-1">
+                  {METER_SLOTS.map((slot) => (
+                    <span
+                      key={slot}
+                      className={cn(
+                        "h-1.5 rounded-[2px] transition-colors duration-200",
+                        slot < filledNotches ? "bg-[#f07838]" : "bg-[#232325]",
+                      )}
+                    />
+                  ))}
+                </div>
+              </div>
+
+              <span className="text-[11.5px] text-[#85858b]">
+                После завершения ClickerFox откроется автоматически
+              </span>
+            </div>
+          )}
+
+          {stage === "updated" && (
+            <div className="cf-panel-swap flex flex-1 flex-col items-center justify-center gap-2.5 text-center">
+              <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-[#4cc38a]/35 bg-[#4cc38a]/12 text-[#4cc38a]">
+                <Check className="h-6 w-6" strokeWidth={1.75} />
+              </div>
+              <div className="flex flex-col gap-0.5">
+                <span className="text-[15px] font-medium text-[#ededed]">
+                  Обновлено до v{info.version}
+                </span>
+                <span className="text-[12px] text-[#85858b]">
+                  Запуск приложения…
+                </span>
+              </div>
+            </div>
+          )}
+
+          {stage === "update-error" && (
+            <div className="cf-panel-swap flex flex-1 flex-col justify-between gap-3">
+              <div
+                role="alert"
+                className="flex items-start gap-2 rounded-lg border border-[#e5484d]/30 bg-[#e5484d]/10 px-3 py-2.5 text-[12.5px] text-[#f28b8e]"
+              >
+                <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" strokeWidth={1.5} />
+                <span>{errorMsg ?? "Не удалось установить обновление"}</span>
+              </div>
+
+              <div className="flex items-center justify-end gap-2">
+                <Button variant="secondary" size="sm" onClick={handleClose}>
+                  <span>Закрыть</span>
+                </Button>
+                <Button
+                  variant="primary"
+                  size="sm"
+                  onClick={() => void triggerAutoUpdate(info.shouldRelaunch)}
+                >
+                  <RefreshCw className="h-3.5 w-3.5" strokeWidth={1.5} />
+                  <span>Повторить</span>
+                </Button>
+              </div>
+            </div>
+          )}
+        </main>
+      </div>
+    );
+  }
+
+  // =========================================================================
+  // FULL INSTALLER & UNINSTALLER VIEWS
+  // =========================================================================
   const stepProgressIndex =
     stage === "config" || stage === "uninstall"
       ? 0
@@ -233,12 +433,8 @@ export function InstallerApp() {
         ? 1
         : 2;
 
-  const isBusy = stage === "installing" || stage === "uninstalling";
-  const filledNotches = Math.round((progress.percent / 100) * METER_SLOTS.length);
-
   return (
     <div className="flex h-screen w-screen flex-col overflow-hidden bg-[#141415] text-[#ededed]">
-      {/* Custom frameless draggable titlebar */}
       <header
         className="flex h-10 shrink-0 items-center justify-between border-b border-[#ededed]/[0.08] bg-[#0f0f10] px-3 select-none"
         data-tauri-drag-region
@@ -280,7 +476,6 @@ export function InstallerApp() {
         </div>
       </header>
 
-      {/* 3-step top indicator strip */}
       <div className="grid grid-cols-3 gap-1.5 px-5 pt-4 pb-1 shrink-0" aria-hidden="true">
         {[0, 1, 2].map((idx) => (
           <div
@@ -301,7 +496,6 @@ export function InstallerApp() {
         ))}
       </div>
 
-      {/* Main animated step body */}
       <main className="flex flex-1 flex-col justify-between px-5 pt-3 pb-5 overflow-hidden">
         {stage === "config" && (
           <div
@@ -310,7 +504,6 @@ export function InstallerApp() {
             data-ready={ready}
           >
             <div className="flex flex-col gap-3.5">
-              {/* Clean intro header */}
               <div className="flex items-start justify-between gap-3">
                 <div className="flex flex-col gap-1">
                   <h1 className="text-[20px] font-medium leading-tight tracking-[-0.015em] text-[#ededed]">
@@ -328,7 +521,6 @@ export function InstallerApp() {
                 )}
               </div>
 
-              {/* Install directory picker card */}
               <section className="cf-card rounded-xl p-4 flex flex-col gap-2.5">
                 <label
                   htmlFor="install-path"
@@ -360,7 +552,6 @@ export function InstallerApp() {
                 </div>
               </section>
 
-              {/* Shortcuts & Autostart card */}
               <section className="cf-card rounded-xl p-4 flex flex-col divide-y divide-[#ededed]/[0.07]">
                 <label className="flex items-center justify-between gap-3 pb-3 cursor-pointer">
                   <div className="flex flex-col">
@@ -419,7 +610,6 @@ export function InstallerApp() {
               )}
             </div>
 
-            {/* Action footer */}
             <div className="flex items-center justify-between gap-3 pt-1">
               <span className="text-[12px] text-[#85858b]">
                 Установка для текущего пользователя
@@ -455,7 +645,6 @@ export function InstallerApp() {
                 </span>
               </div>
 
-              {/* 12-notch ClickerFox cadence progress bar */}
               <div className="cf-card rounded-xl p-3.5 flex flex-col gap-2.5">
                 <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#0f0f10]">
                   <div
@@ -476,7 +665,6 @@ export function InstallerApp() {
                 </div>
               </div>
 
-              {/* Step-by-step live status checklist */}
               <div className="cf-card rounded-xl p-4 flex flex-col gap-3">
                 {INSTALL_STEPS.map((label, idx) => {
                   const done = progress.stepIndex > idx;

@@ -23,6 +23,8 @@ pub struct InstallerInfo {
     pub existing_version: Option<String>,
     pub payload_size_bytes: u64,
     pub is_uninstall_mode: bool,
+    pub is_update_mode: bool,
+    pub should_relaunch: bool,
 }
 
 #[derive(Debug, Clone, Deserialize)]
@@ -288,7 +290,11 @@ mod win_platform {
 
 pub use win_platform::{pick_folder_dialog, read_existing_install};
 
-pub fn get_installer_info(is_uninstall_mode: bool) -> InstallerInfo {
+pub fn get_installer_info(
+    is_uninstall_mode: bool,
+    is_update_mode: bool,
+    should_relaunch: bool,
+) -> InstallerInfo {
     let (existing_dir, existing_version) = read_existing_install();
     let default_dir = existing_dir
         .clone()
@@ -303,6 +309,8 @@ pub fn get_installer_info(is_uninstall_mode: bool) -> InstallerInfo {
         existing_version,
         payload_size_bytes: PAYLOAD_UNCOMPRESSED_BYTES,
         is_uninstall_mode,
+        is_update_mode,
+        should_relaunch,
     }
 }
 
@@ -429,7 +437,10 @@ where
     Ok(exe_path.to_string_lossy().to_string())
 }
 
-pub fn run_silent_install() -> Result<(), String> {
+pub fn run_auto_update<F>(mut on_progress: F) -> Result<String, String>
+where
+    F: FnMut(ProgressEvent),
+{
     let (existing, _) = read_existing_install();
     let dir = existing.unwrap_or_else(default_install_dir);
     let opts = InstallOptions {
@@ -440,7 +451,34 @@ pub fn run_silent_install() -> Result<(), String> {
         create_start_menu_shortcut: true,
         launch_on_startup: win_platform::is_autostart_enabled(),
     };
-    run_install(&opts, |_| {})?;
+
+    on_progress(ProgressEvent {
+        step_index: 0,
+        percent: 10,
+        label: "Закрытие предыдущей версии".to_string(),
+    });
+    // Give the exiting ClickerFox process a moment to release file handles cleanly
+    thread::sleep(Duration::from_millis(320));
+
+    let exe_path = run_install(&opts, |mut ev| {
+        ev.label = match ev.step_index {
+            0 => "Закрытие предыдущей версии".to_string(),
+            1 => format!("Обновление ClickerFox до v{}", APP_VERSION),
+            2 => "Обновление ярлыков".to_string(),
+            3 => "Завершение обновления".to_string(),
+            _ => format!("Обновлено до v{}", APP_VERSION),
+        };
+        on_progress(ev);
+    })?;
+
+    Ok(exe_path)
+}
+
+pub fn run_silent_install(should_relaunch: bool) -> Result<(), String> {
+    let exe_path = run_auto_update(|_| {})?;
+    if should_relaunch {
+        let _ = launch_installed_exe(&exe_path);
+    }
     Ok(())
 }
 

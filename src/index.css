@@ -1,0 +1,369 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Consolas, monospace;
+
+  --color-bg-deep: #0f0f10;
+  --color-bg-page: #141415;
+  --color-bg-card: #19191b;
+  --color-bg-raised: #232325;
+  --color-bg-hover: #2b2b2e;
+
+  --color-text-primary: #ededed;
+  --color-text-secondary: #a1a1a6;
+  --color-text-muted: #85858b;
+
+  --color-accent: #f07838;
+  --color-accent-ink: #141210;
+  --color-positive: #4cc38a;
+  --color-negative: #e5484d;
+  --color-negative-fill: #c9363b;
+}
+
+:root,
+.dark {
+  --surface-deep: #0f0f10;
+  --surface-page: #141415;
+  --surface-card: #19191b;
+  --surface-raised: #232325;
+  --surface-hover: #2b2b2e;
+  --hairline: rgba(237, 237, 237, 0.08);
+  --hairline-strong: rgba(237, 237, 237, 0.14);
+  --accent: #f07838;
+  --accent-soft: rgba(240, 120, 56, 0.12);
+  --accent-border: rgba(240, 120, 56, 0.38);
+  --positive: #4cc38a;
+  --positive-soft: rgba(76, 195, 138, 0.12);
+  --negative: #e5484d;
+  --negative-soft: rgba(229, 72, 77, 0.12);
+  --ease-craft: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+* {
+  box-sizing: border-box;
+  border-color: var(--hairline);
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 20px;
+  color: #ededed;
+  user-select: none;
+  -webkit-font-smoothing: antialiased;
+}
+
+input,
+button,
+select {
+  font-family: inherit;
+}
+
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@layer components {
+  /* Signature physical keycap surface */
+  .cf-keycap {
+    background-color: var(--surface-raised);
+    border: 1px solid rgba(237, 237, 237, 0.12);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.1),
+      0 2px 0 #09090a;
+    transition:
+      background-color 150ms var(--ease-craft),
+      border-color 150ms var(--ease-craft),
+      color 150ms var(--ease-craft),
+      transform 130ms var(--ease-craft),
+      box-shadow 130ms var(--ease-craft);
+  }
+
+  .cf-keycap:active,
+  .cf-keycap[data-pressed="true"] {
+    transform: translateY(1.5px) scale(0.97);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.06),
+      0 0.5px 0 #09090a;
+  }
+
+  .cf-keycap-accent {
+    background-color: #261d18;
+    border-color: rgba(240, 120, 56, 0.44);
+    color: #f49b6a;
+    box-shadow:
+      inset 0 1px 0 rgba(240, 120, 56, 0.18),
+      0 2px 0 #09090a;
+  }
+
+  .cf-keycap-on-light {
+    background-color: rgba(20, 20, 21, 0.1);
+    border: 1px solid rgba(20, 20, 21, 0.22);
+    color: #141415;
+    box-shadow: 0 1px 0 rgba(20, 20, 21, 0.18);
+    transition:
+      background-color 150ms var(--ease-craft),
+      border-color 150ms var(--ease-craft),
+      color 150ms var(--ease-craft),
+      transform 130ms var(--ease-craft);
+  }
+
+  .cf-keycap-on-danger {
+    background-color: rgba(20, 20, 21, 0.26);
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    color: #ffffff;
+    box-shadow: 0 1px 0 rgba(0, 0, 0, 0.25);
+    transition:
+      background-color 150ms var(--ease-craft),
+      border-color 150ms var(--ease-craft),
+      color 150ms var(--ease-craft),
+      transform 130ms var(--ease-craft);
+  }
+
+  /* Raised tactile surface top highlight */
+  .cf-top-highlight {
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  }
+
+  /* Universal smooth tactile press micro-interaction */
+  .cf-tap {
+    transition:
+      background-color 160ms var(--ease-craft),
+      border-color 160ms var(--ease-craft),
+      color 160ms var(--ease-craft),
+      transform 140ms var(--ease-craft),
+      opacity 160ms var(--ease-craft);
+  }
+
+  .cf-tap:active:not(:disabled) {
+    transform: scale(0.96);
+  }
+
+  /* Subtle card surface responsiveness */
+  .cf-card {
+    background-color: var(--surface-card);
+    border: 1px solid rgba(237, 237, 237, 0.08);
+    transition:
+      border-color 200ms var(--ease-craft),
+      background-color 200ms var(--ease-craft);
+  }
+
+  .cf-card:hover {
+    border-color: rgba(237, 237, 237, 0.12);
+  }
+}
+
+/* Cascading card reveal after startup splash — guaranteed resting opacity: 1 */
+.cf-stagger {
+  opacity: 0;
+  transform: translateY(8px) scale(0.99);
+  transition:
+    opacity 280ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.cf-stagger[data-ready="true"] {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+.cf-delay-1 { transition-delay: 15ms; }
+.cf-delay-2 { transition-delay: 55ms; }
+.cf-delay-3 { transition-delay: 95ms; }
+.cf-delay-4 { transition-delay: 135ms; }
+.cf-delay-5 { transition-delay: 175ms; }
+
+/* Smooth content swap when switching tabs or modes */
+@keyframes cf-swap-in {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.cf-panel-swap {
+  animation: cf-swap-in 210ms var(--ease-craft) both;
+}
+
+/* Tactile pop when counter ticks or keycap changes */
+@keyframes cf-bump {
+  0% {
+    transform: scale(1.07);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.cf-count-bump {
+  display: inline-block;
+  transform-origin: left center;
+  animation: cf-bump 180ms var(--ease-craft) both;
+}
+
+/* Smooth SVG mouse button press pulse */
+@keyframes cf-mouse-pulse {
+  0% {
+    opacity: 0.72;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+.cf-mouse-zone {
+  transition:
+    fill 180ms var(--ease-craft),
+    stroke 180ms var(--ease-craft),
+    opacity 160ms var(--ease-craft);
+}
+
+.cf-mouse-zone:active {
+  animation: cf-mouse-pulse 140ms var(--ease-craft);
+}
+
+/* Live status ring — ONLY mounted while actively running */
+@keyframes cf-live-ring {
+  0% {
+    transform: scale(1);
+    opacity: 0.65;
+  }
+  100% {
+    transform: scale(2.4);
+    opacity: 0;
+  }
+}
+
+.cf-live-ring {
+  animation: cf-live-ring 1.35s var(--ease-craft) infinite;
+}
+
+/* Subtle active recording border indicator — ONLY while awaiting keypress */
+@keyframes cf-record-border {
+  0%,
+  100% {
+    border-color: rgba(240, 120, 56, 0.38);
+  }
+  50% {
+    border-color: rgba(240, 120, 56, 0.8);
+  }
+}
+
+.cf-recording-box {
+  animation: cf-record-border 1.4s ease-in-out infinite;
+}
+
+/* Live cadence tick bar triggered on real click events */
+@keyframes cf-tick {
+  0% {
+    opacity: 1;
+    transform: scaleX(1);
+  }
+  100% {
+    opacity: 0.25;
+    transform: scaleX(0.26);
+  }
+}
+
+.cf-tick-bar {
+  transform-origin: left center;
+  animation: cf-tick 260ms var(--ease-craft) forwards;
+}
+
+/* Tray popover crisp floating shadow and reveal */
+.cf-tray-surface {
+  box-shadow:
+    0 14px 32px rgba(0, 0, 0, 0.58),
+    0 2px 8px rgba(0, 0, 0, 0.4),
+    inset 0 1px 0 rgba(255, 255, 255, 0.09);
+}
+
+@keyframes cf-tray-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.cf-tray-reveal {
+  animation: cf-tray-in 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Icon morph on Play <-> Square */
+@keyframes cf-icon-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.75) rotate(-12deg);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+.cf-icon-pop {
+  animation: cf-icon-pop 190ms var(--ease-craft) both;
+}
+
+/* Subtle collapsible reveal */
+.cf-collapse {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows 220ms var(--ease-craft),
+    opacity 180ms var(--ease-craft),
+    margin-top 220ms var(--ease-craft);
+}
+
+.cf-collapse[data-open="true"] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+.cf-collapse > div {
+  overflow: hidden;
+}
+
+/* Subtle custom scrollbars */
+::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(237, 237, 237, 0.14);
+  border-radius: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

@@ -1,0 +1,15 @@
+C:\Users\Miver\OneDrive\Документы\GitHub\ClickerFox\bin\Debug\net10.0\ClickerFox.exe
+C:\Users\Miver\OneDrive\Документы\GitHub\ClickerFox\bin\Debug\net10.0\ClickerFox.deps.json
+C:\Users\Miver\OneDrive\Документы\GitHub\ClickerFox\bin\Debug\net10.0\ClickerFox.runtimeconfig.json
+C:\Users\Miver\OneDrive\Документы\GitHub\ClickerFox\bin\Debug\net10.0\ClickerFox.dll
+C:\Users\Miver\OneDrive\Документы\GitHub\ClickerFox\bin\Debug\net10.0\ClickerFox.pdb
+C:\Users\Miver\OneDrive\Документы\GitHub\ClickerFox\obj\Debug\net10.0\ClickerFox.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\Miver\OneDrive\Документы\GitHub\ClickerFox\obj\Debug\net10.0\ClickerFox.AssemblyInfoInputs.cache
+C:\Users\Miver\OneDrive\Документы\GitHub\ClickerFox\obj\Debug\net10.0\ClickerFox.AssemblyInfo.cs
+C:\Users\Miver\OneDrive\Документы\GitHub\ClickerFox\obj\Debug\net10.0\ClickerFox.csproj.CoreCompileInputs.cache
+C:\Users\Miver\OneDrive\Документы\GitHub\ClickerFox\obj\Debug\net10.0\ClickerFox.sourcelink.json
+C:\Users\Miver\OneDrive\Документы\GitHub\ClickerFox\obj\Debug\net10.0\ClickerFox.dll
+C:\Users\Miver\OneDrive\Документы\GitHub\ClickerFox\obj\Debug\net10.0\refint\ClickerFox.dll
+C:\Users\Miver\OneDrive\Документы\GitHub\ClickerFox\obj\Debug\net10.0\ClickerFox.pdb
+C:\Users\Miver\OneDrive\Документы\GitHub\ClickerFox\obj\Debug\net10.0\ClickerFox.genruntimeconfig.cache
+C:\Users\Miver\OneDrive\Документы\GitHub\ClickerFox\obj\Debug\net10.0\ref\ClickerFox.dll
